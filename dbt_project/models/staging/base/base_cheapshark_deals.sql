@@ -28,5 +28,8 @@ select
     cast(d.deal ->> 'dealRating' as decimal(4,1))                    as deal_rating,
     d.deal ->> 'thumb'                                               as thumb
 from {{ source('landing', 'cheapshark_deals') }} as l
+inner join {{ source('landing', 'cheapshark_runs') }} as r
+    on r.run_id = l.run_id
 cross join lateral jsonb_array_elements(l.payload) as d(deal) -- We attach to the deal the run_id and load_ts from the json the deal was in
 where l.http_status = 200
+  and r.status = 'complete'

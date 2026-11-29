@@ -6,3 +6,13 @@ sources:
     tables:
       - name: cheapshark_deals
       - name: cheapshark_stores
+      - name: cheapshark_runs
+        columns:
+          - name: run_id
+            data_tests:
+              - unique
+              - not_null
+          - name: status
+            data_tests:
+              - accepted_values:
+                  values: ['running', 'complete', 'failed']
