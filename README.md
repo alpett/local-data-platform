@@ -2,13 +2,13 @@
 
 A small local data platform built with Python, dbt and Data Vault 2.1, running on a single machine. It ingests price data for PC games from the public CheapShark API and models it so that price changes can be tracked over time across stores.
 
-This is a practice project to learn popular tools using video game deals as use case.
+This is a practice project to learn popular tools using video game deals as a use case.
 
 The data currently ingested comes from CheapShark deals for four stores, games on sale only with a price up to 40 USD.
 
 The ingestion script is currently run by hand each evening with every API response stored in PostgreSQL as it arrives.
 
-There is no user-facing price tracker or reporting layer yet, and the project is not production-ready.
+There is no user-facing price tracker or reporting layer yet.
 
 ![Architecture of the local data platform](docs/architecture.drawio.png)
 
@@ -21,10 +21,10 @@ There is no user-facing price tracker or reporting layer yet, and the project is
 
 ## Current status
 
-- **Ingestion:** a Python script pulls game deals from the CheapShark API for four stores (Steam, GOG, Epic Games Store, Humble Store) and stores every response untouched in PostgreSQL (`landing` layer, one row per response, JSON payload plus request metadata). It is run manually for now. Scheduling is planned with Airflow.
-- **Staging:** dbt models flatten the JSON into one row per deal (and one row per game) per run, and prepare hash keys and hashdiffs.
+- **Ingestion:** a Python script pulls game deals from the CheapShark API for four stores (Steam, GOG, Epic Games Store, Humble Store) and stores every response untouched in PostgreSQL ('landing' layer, one row per response, JSON payload plus request metadata). Each run is also registered in a small runs table, so complete and failed runs can be told apart. It is run manually for now. Scheduling is planned with Airflow.
+- **Staging:** dbt models flatten the JSON into one row per deal (and one row per game) per run, and prepare hash keys and hashdiffs. Only deals from complete runs are used.
 - **Raw Vault:** built with the datavault4dbt package. Hubs for deals and games, a link between them, satellites for deal prices, deal ratings and game attributes, record-tracking satellites, and a reference table for stores.
-- **Tests and docs:** 18 dbt models and 68 dbt tests, all passing (uniqueness of hash keys and load dates, relationships between satellites and hubs), with descriptions for every Raw Vault model.
+- **Tests and docs:** 18 dbt models and 71 dbt tests, all passing (uniqueness of hash keys and load dates, relationships between satellites and hubs), with descriptions for every Raw Vault model.
 
 ## Data model
 
@@ -34,9 +34,10 @@ The model has hubs for games and deals, a link between them, satellites for desc
 
 ## Design decisions
 
-- **Raw responses in the landing layer.** The API response is stored as received (JSON, all values as strings), so parsing and casting happen in dbt and can be changed without calling the API again. The layer is called `landing`, not `raw`, to avoid confusion with the Raw Vault.
+- **Raw responses in the landing layer.** The API response is stored as received (JSON, all values as strings), so parsing and casting happen in dbt and can be changed without calling the API again. The layer is called 'landing', not 'raw', to avoid confusion with the Raw Vault.
 - **Game-grain staging.** A game appears in several stores and on several pages of the same run, with slightly different values (for example the review count). Feeding the game satellite from the deal-grain stage created two rows with the same key and load date, so games now have their own stage with one row per game per run.
 - **Deal rating in its own satellite.** The rating changes on almost every run even when nothing else does, so keeping it in the main deal satellite would store a new row per deal per run for no real change.
+- **Run tracking.** The script registers each run in 'landing.cheapshark_runs' when it starts, with status 'running'. When every deals request has succeeded, the run is marked 'complete'. Any non-200 response on a deals request stops the run, marks it 'failed' and saves the error message. A run that ends without either mark, for example if the script crashes, stays 'running'. The deals staging model reads only runs marked 'complete', so a partial run cannot make deals look like they disappeared. The stores request comes after the deals and does not change the status, because stores are only reference data: if it fails, the error is saved in the run and the run stays 'complete'. A price band that reaches the page limit is only printed in the console and does not affect the status of the run, and for now none of the bands is truncated.
 
 ## Stack
 
@@ -54,4 +55,4 @@ Business vault and marts layer, orchestration (Airflow), BI layer (Grafana), mac
 
 ## About this project
 
-This is a personal project to practise and expand my knowledge of data engineering, analytics and data science. I write all the code myself. I use Claude through the regular chat interface (free plan) as a tutor for troubleshooting and for planning the workflow, not through Claude Code or any other coding agent.
+This is a personal project to practise and expand my knowledge of data engineering, analytics and data science. I write all the code myself. I use Claude through the regular chat interface (free plan) as a tutor for troubleshooting, for planning the workflow and for reviewing documentation, not through Claude Code or any other coding agent.
