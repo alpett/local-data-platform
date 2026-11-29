@@ -33,6 +33,18 @@ run_id = uuid.uuid4()
 
 deals_table = "landing.cheapshark_deals"
 stores_table = "landing.cheapshark_stores"
+runs_table = "landing.cheapshark_runs"
+
+sql = f"""
+insert into {runs_table}
+(run_id)
+values (%s)
+"""
+
+conn.execute(sql, (run_id,))
+conn.commit()
+
+
 
 def fetch(url, params = None, headers = headers):
     max_attempts = 3
@@ -67,6 +79,23 @@ def save_response(table, r, fetched_at, params = None):
     conn.execute(sql, (run_id, r.url, Jsonb(params or {}), r.status_code, fetched_at, payload, payload_hash))
     conn.commit()
 
+def mark_run_failed(message):
+    sql = f"""
+    update {runs_table}
+    set status = 'failed', finished_at = now(), error_message = %s
+    where run_id = %s
+    """
+    conn.execute(sql, (message, run_id))
+    conn.commit()
+
+def note_run_error(message):
+    sql = f"""
+    update {runs_table}
+    set error_message = %s
+    where run_id = %s
+    """
+    conn.execute(sql, (message, run_id))
+    conn.commit()
 
 
 
@@ -88,7 +117,9 @@ for s in stores:
 
             # Stop the whole run on any non-200 response
             if r.status_code != 200:
-                sys.exit(f"store {s}, band {lower}-{upper}, page {p}: status {r.status_code}, run stopped")
+                message = f"store {s}, band {lower}-{upper}, page {p}: status {r.status_code}, run stopped"
+                mark_run_failed(message)
+                sys.exit(message)
             
             time.sleep(request_delay)
             
@@ -97,6 +128,7 @@ for s in stores:
             if len(deals) == 0:
                 print(f"store {s}, band {lower}-{upper}, page {p}: no deals")
                 break
+
             prices = [float(d['salePrice']) for d in deals]
             print(f"store {s}, band {lower}-{upper}, page {p}: {len(deals)} deals, price {min(prices)}-{max(prices)}")
             if len(deals) < page_size: 
@@ -104,7 +136,14 @@ for s in stores:
         else:
             print(f"store {s}, band {lower}-{upper}: hit page 50, truncated")
 
-        
+sql_end_run = f"""
+update {runs_table}
+set status = 'complete', finished_at = now()
+where run_id = %s
+"""
+
+conn.execute(sql_end_run, (run_id,))
+conn.commit()
 
 
 url = 'https://www.cheapshark.com/api/1.0/stores'
@@ -114,8 +153,9 @@ r, fetched_at = fetch(url, headers = headers)
 save_response(stores_table, r, fetched_at)
 
 if r.status_code != 200:
-    sys.exit(f"stores: status {r.status_code}, run stopped")
-
+    message = f"stores: status {r.status_code}, stores not loaded"
+    note_run_error(message)
+    sys.exit(message)
 
 # Close the conection
 conn.close()
