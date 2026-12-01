@@ -42,16 +42,29 @@ The model has hubs for games and deals, a link between them, satellites for desc
 ## Stack
 
 - Python (requests, psycopg)
-- PostgreSQL 17 in a container (Podman)
+- PostgreSQL 17 in a container (Podman), defined in compose.yml file
 - dbt with datavault4dbt 2.3.0 and dbt_utils
 
 ## Quickstart
 
-Coming soon (a compose file for Podman and Docker is planned).
+Work in progress: for now only the database setup is documented. Steps for the
+Python environment, the ingestion and dbt will be added.
+
+Requirements: Podman and podman-compose (Docker has not been tested yet, but
+testing it is planned).
+
+1. Copy the example environment file and, if you want, change the password:
+   cp .env.example .env
+2. From the repository folder, start PostgreSQL:
+   podman-compose up -d
+
+On the first start the database is created and the scripts in `sql/` create the
+three landing tables, which are empty. Stop it with `podman-compose down`; the
+data is kept in a volume.
 
 ## Planned
 
-Business vault and marts layer, orchestration (Airflow), BI layer (Grafana), machine learning, CI, and a compose file for Podman and Docker.
+Business vault and marts layer, orchestration (Airflow), BI layer (Grafana), machine learning, CI.
 
 ## About this project
 
