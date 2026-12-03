@@ -4,5 +4,5 @@ packages:
     version: 1.4.1
   - name: datavault4dbt
     package: ScalefreeCOM/datavault4dbt
-    version: 2.3.0
+    version: 2.4.0
 sha1_hash: 41db741afc208dce083101bf028bb2721e43b5d0

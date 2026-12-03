@@ -47,7 +47,7 @@ The model has hubs for games and deals, a link between them, satellites for desc
 
 - Python (requests, psycopg)
 - PostgreSQL 17 in a container (Podman), defined in `compose.yml`
-- dbt with datavault4dbt 2.3.0 and dbt_utils
+- dbt with datavault4dbt 2.4.0 and dbt_utils
 
 ## Quickstart
 
