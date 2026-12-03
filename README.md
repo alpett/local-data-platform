@@ -10,6 +10,10 @@ The ingestion script is currently run by hand each evening with every API respon
 
 There is no user-facing price tracker or reporting layer yet.
 
+The project can be set up from a fresh clone: see the [Quickstart](#quickstart).
+
+[Quickstart](#quickstart) · [Use case](#use-case) · [Current status](#current-status) · [Data model](#data-model) · [Design decisions](#design-decisions) · [Stack](#stack) · [Planned](#planned) · [About this project](#about-this-project) · [License](#license)
+
 ![Architecture of the local data platform](docs/architecture.drawio.png)
 
 ## Use case
@@ -42,25 +46,62 @@ The model has hubs for games and deals, a link between them, satellites for desc
 ## Stack
 
 - Python (requests, psycopg)
-- PostgreSQL 17 in a container (Podman), defined in compose.yml file
+- PostgreSQL 17 in a container (Podman), defined in `compose.yml`
 - dbt with datavault4dbt 2.3.0 and dbt_utils
 
 ## Quickstart
 
-Work in progress: for now only the database setup is documented. Steps for the
-Python environment, the ingestion and dbt will be added.
+Requirements: Git, Python 3 (developed with 3.14), and Podman with podman-compose
+(Docker has not been tested yet, but testing it is planned).
 
-Requirements: Podman and podman-compose (Docker has not been tested yet, but
-testing it is planned).
+1. Clone the repository and copy the example environment file (change the
+   password if you want):
 
-1. Copy the example environment file and, if you want, change the password:
+   ```bash
+   git clone https://github.com/alpett/local-data-platform.git
+   cd local-data-platform
    cp .env.example .env
-2. From the repository folder, start PostgreSQL:
-   podman-compose up -d
+   ```
 
-On the first start the database is created and the scripts in `sql/` create the
-three landing tables, which are empty. Stop it with `podman-compose down`; the
-data is kept in a volume.
+2. Create the Python environment and install the dependencies:
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements.txt
+   ```
+
+3. Start PostgreSQL. If you don't have podman-compose, install it first in the
+   virtual environment with `python -m pip install podman-compose`, then run:
+
+   ```bash
+   podman-compose up -d
+   ```
+
+   On the first start the database is created and the scripts in `sql/` create
+   the three landing tables, which are empty. Stop it with `podman-compose down`;
+   the data is kept in a volume.
+
+4. Run the ingestion:
+
+   ```bash
+   python ingestion/cheapshark.py
+   ```
+
+   A full run takes more than an hour, because the script waits 15 seconds
+   between requests to stay under the CheapShark rate limit.
+
+5. Build the dbt project (the password is read from the `.env` file):
+
+   ```bash
+   cd dbt_project
+   set -a; source ../.env; set +a
+   dbt deps
+   dbt build
+   ```
+
+`dbt build` also works before any data is loaded (the models are just empty), so
+you can check the setup without waiting for the ingestion.
 
 ## Planned
 
@@ -69,3 +110,7 @@ Business vault and marts layer, orchestration (Airflow), BI layer (Grafana), mac
 ## About this project
 
 This is a personal project to practise and expand my knowledge of data engineering, analytics and data science. I write all the code myself. I use Claude through the regular chat interface (free plan) as a tutor for troubleshooting, for planning the workflow and for reviewing documentation, not through Claude Code or any other coding agent.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
