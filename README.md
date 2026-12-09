@@ -34,6 +34,8 @@ The project can be set up from a fresh clone: see the [Quickstart](#quickstart).
 
 ![Raw Vault model](docs/raw_vault_model.png)
 
+*Raw Vault diagram drawn with [Visual Data Vault](https://visualdatavault.com/), Scalefree's browser-based Data Vault modeling tool.*
+
 The model has hubs for games and deals, a link between them, satellites for descriptive attributes (with deal ratings in a separate satellite because they change on almost every run), record-tracking satellites, and a reference table for stores.
 
 ## Design decisions
