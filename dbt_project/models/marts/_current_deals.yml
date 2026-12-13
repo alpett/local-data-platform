@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: current_deals
+    description: >
+      One row per deal present in the latest complete ingestion run loaded
+      into the Raw Vault, so "current" means as of the last dbt build.
+      Each deal carries its newest price version from deal_s and the latest
+      attributes of its game from game_s. If a deal is linked to more than
+      one game, the most recently linked game is used.
+    columns:
+      - name: hk_deal_h
+        description: Hash key of the deal (business key dealID). One row per deal.
+        data_tests:
+          - unique
+          - not_null
+      - name: hk_game_h
+        description: Hash key of the game the deal belongs to (business key gameID).
+        data_tests:
+          - not_null
+      - name: store_id
+        description: CheapShark store ID of the deal.
+        data_tests:
+          - not_null
+      - name: store_name
+        description: Store name from the store reference table. Null if the store is missing from it.
+      - name: title
+        description: Latest title of the game.
+      - name: sale_price
+        description: Current sale price of the deal, in USD.
+        data_tests:
+          - not_null
+      - name: normal_price
+        description: Regular price of the game in that store, in USD.
+        data_tests:
+          - not_null
+      - name: savings
+        description: Discount of the deal, as a percentage.
+      - name: metacritic_score
+        description: Latest Metacritic score of the game, as reported by CheapShark.
+      - name: steam_rating_percent
+        description: Latest percentage of positive Steam reviews of the game.
+      - name: release_date
+        description: Release date of the game.
