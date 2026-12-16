@@ -1,0 +1,42 @@
+models:
+  - name: cheapest_stores
+    description: >
+      Cheapest current deal for each game, based on current_deals.
+      One row per game and cheapest deal: if several stores share the lowest
+      sale_price, all of them are kept. Games with a single deal are included.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - hk_game_h
+              - store_name
+    columns:
+      - name: hk_deal_h
+        description: Hash key of the deal (hub key).
+        data_tests:
+          - unique
+          - not_null
+      - name: hk_game_h
+        description: Hash key of the game (hub key).
+        data_tests:
+          - not_null
+      - name: title
+        description: Game title.
+      - name: store_name
+        description: Store offering the cheapest deal.
+        data_tests:
+          - not_null
+      - name: sale_price
+        description: Lowest current sale price for the game (USD).
+        data_tests:
+          - not_null
+      - name: normal_price
+        description: Regular (non-discounted) price of the game in that store (USD).
+      - name: savings
+        description: Discount percentage of the deal.
+      - name: metacritic_score
+        description: Metacritic score of the game.
+      - name: steam_rating_percent
+        description: Percentage of positive Steam reviews.
+      - name: release_date
+        description: Release date of the game.
