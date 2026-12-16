@@ -28,7 +28,7 @@ The project can be set up from a fresh clone: see the [Quickstart](#quickstart).
 - **Ingestion:** a Python script pulls game deals from the CheapShark API for four stores (Steam, GOG, Epic Games Store, Humble Store) and stores every response untouched in PostgreSQL ('landing' layer, one row per response, JSON payload plus request metadata). Each run is also registered in a small runs table, so complete and failed runs can be told apart. It is run manually for now. Scheduling is planned with Airflow.
 - **Staging:** dbt models flatten the JSON into one row per deal (and one row per game) per run, and prepare hash keys and hashdiffs. Only deals from complete runs are used.
 - **Raw Vault:** built with the datavault4dbt package. Hubs for deals and games, a link between them, satellites for deal prices, deal ratings and game attributes, record-tracking satellites, and a reference table for stores.
-- **Tests and docs:** 18 dbt models and 71 dbt tests, all passing (uniqueness of hash keys and load dates, relationships between satellites and hubs), with descriptions for every Raw Vault model.
+- **Tests and docs:** 21 dbt models and 89 dbt tests, all passing (uniqueness of hash keys and load dates, relationships between satellites and hubs, uniqueness and not-null checks on the marts), with descriptions for every Raw Vault and marts model.
 
 ## Data model
 
