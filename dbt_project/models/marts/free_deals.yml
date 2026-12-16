@@ -1,0 +1,38 @@
+models:
+  - name: free_deals
+    description: >
+      Current deals with a sale price of 0, based on current_deals.
+      One row per free deal. The model can be empty on days when no store
+      is giving away a game.
+    columns:
+      - name: hk_deal_h
+        description: Hash key of the deal (hub key).
+        data_tests:
+          - unique
+          - not_null
+      - name: hk_game_h
+        description: Hash key of the game (hub key).
+        data_tests:
+          - not_null
+      - name: store_name
+        description: Store offering the free deal.
+        data_tests:
+          - not_null
+      - name: title
+        description: Game title.
+      - name: sale_price
+        description: Current sale price, always 0 in this model (USD).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0]
+                quote: false
+      - name: normal_price
+        description: Regular (non-discounted) price of the game in that store (USD).
+      - name: metacritic_score
+        description: Metacritic score of the game.
+      - name: steam_rating_percent
+        description: Percentage of positive Steam reviews.
+      - name: release_date
+        description: Release date of the game.
