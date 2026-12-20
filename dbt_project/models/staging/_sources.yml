@@ -17,3 +17,5 @@ sources:
               - accepted_values:
                   arguments:
                     values: ['running', 'complete', 'failed']
+                    
+      - name: ecb_exchange_rates
