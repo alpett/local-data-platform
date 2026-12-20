@@ -73,6 +73,31 @@ save_response(exchange_rates_table, r, fetched_at, rows, params)
 if r.status_code != 200:
     sys.exit(f"exchange rates: status {r.status_code}, exchange rates not loaded")
 
+if not rows:
+    sys.exit("exchange rates: response is empty, nothing to check")
+
+required = {'CURRENCY', 'TIME_PERIOD', 'OBS_VALUE'}
+missing = required - set(rows[0])
+if missing:
+    sys.exit(f"exchange rates: missing columns {missing}")
+
+max_age_days = 30
+
+usd = None
+for row in rows:
+    if row['CURRENCY'] == 'USD':
+        usd = row
+        break
+
+if usd is None:
+    sys.exit("exchange rates: USD not found in the response")
+
+usd_date = datetime.strptime(usd['TIME_PERIOD'], '%Y-%m-%d').date()
+age_days = (datetime.now(timezone.utc).date() - usd_date).days
+
+if age_days > max_age_days:
+    print(f"WARNING: USD rate is {age_days} days old (date {usd_date})")
+
 print(f"{len(rows)} exchange rates saved (run {run_id})")
 
 conn.close()
