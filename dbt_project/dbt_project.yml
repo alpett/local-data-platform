@@ -41,8 +41,6 @@ models:
       +materialized: table
 
 vars:
-  usd_to_eur_approx: 0.93
-
   #Column Aliases
   datavault4dbt.ldts_alias: 'ldts'
   datavault4dbt.rsrc_alias: 'rsrc'
