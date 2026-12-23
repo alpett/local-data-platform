@@ -23,6 +23,8 @@ SELECT
     store_name,
     sale_price,
     normal_price,
+    sale_price_eur,
+    normal_price_eur,
     savings,
     metacritic_score,
     steam_rating_percent,

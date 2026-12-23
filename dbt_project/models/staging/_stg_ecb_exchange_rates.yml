@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_ecb_exchange_rates
+    description: >
+      One row per currency and rate date. Tested here because it feeds
+      the marts directly, without going through the Raw Vault.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - currency
+              - rate_date
+    columns:
+      - name: currency
+        data_tests: [not_null]
+      - name: rate_date
+        data_tests: [not_null]
+      - name: rate
+        data_tests: [not_null]

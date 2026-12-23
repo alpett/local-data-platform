@@ -29,6 +29,16 @@ link_latest AS (
         hk_game_h
     FROM {{ ref('game_deal_l') }}
     ORDER BY hk_deal_h, ldts DESC
+),
+
+exchange_rate AS (
+    SELECT currency,
+        rate_date,
+        rate
+    FROM {{ ref('stg_ecb_exchange_rates') }}
+    WHERE currency = 'USD'
+    ORDER BY rate_date DESC
+    LIMIT 1
 )
 
 SELECT
@@ -36,13 +46,16 @@ SELECT
     st.store_name,
     d.sale_price,
     d.normal_price,
+    ROUND(d.sale_price/e.rate, 2) AS sale_price_eur,
+    ROUND(d.normal_price/e.rate, 2) AS normal_price_eur,
     d.savings,
     g.metacritic_score,
     g.steam_rating_percent,
     g.release_date,
     d.hk_deal_h,
     l.hk_game_h,
-    d.store_id
+    d.store_id,
+    e.rate_date
 FROM deal_latest AS d
 INNER JOIN link_latest AS l
     ON l.hk_deal_h = d.hk_deal_h
@@ -50,3 +63,4 @@ INNER JOIN game_latest AS g
     ON g.hk_game_h = l.hk_game_h
 LEFT JOIN {{ ref('store_rt') }} st
     ON d.store_id = st.store_id
+CROSS JOIN exchange_rate AS e
