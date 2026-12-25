@@ -1,0 +1,7 @@
+apiVersion: 1
+
+providers:
+  - name: local-data-platform
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

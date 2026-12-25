@@ -1,5 +1,6 @@
 services:
   postgres:
+    container_name: ldp-postgres
     image: docker.io/library/postgres:17
     env_file: .env
     ports:
@@ -9,13 +10,17 @@ services:
       - ./sql:/docker-entrypoint-initdb.d:ro
 
   grafana:
+    container_name: ldp-grafana
     image: docker.io/grafana/grafana:13.4.0
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GRAFANA_READER_PASSWORD: ${GRAFANA_READER_PASSWORD}
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
       - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
 
 volumes:
   pgdata:
