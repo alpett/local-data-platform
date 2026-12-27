@@ -13,7 +13,7 @@ import os
 
 # Load postgres credentials and define connection parameters
 load_dotenv()
-conn = psycopg.connect(host="127.0.0.1", port=5432, dbname=os.environ["POSTGRES_DB"], user=os.environ["POSTGRES_USER"], password=os.environ["POSTGRES_PASSWORD"])
+conn = psycopg.connect(host=os.getenv("POSTGRES_HOST", "127.0.0.1"), port=5432, dbname=os.environ["POSTGRES_DB"], user=os.environ["POSTGRES_USER"], password=os.environ["POSTGRES_PASSWORD"])
 
 headers = {'user-agent': 'local-data-platform/0.1 (github.com/alpett/local-data-platform)'}
 

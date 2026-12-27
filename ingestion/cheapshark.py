@@ -26,7 +26,7 @@ request_delay = 15
 
 # Load postgres credentials and define connection parameters
 load_dotenv()
-conn = psycopg.connect(host="127.0.0.1", port=5432, dbname=os.environ["POSTGRES_DB"], user=os.environ["POSTGRES_USER"], password=os.environ["POSTGRES_PASSWORD"])
+conn = psycopg.connect(host=os.getenv("POSTGRES_HOST", "127.0.0.1"), port=5432, dbname=os.environ["POSTGRES_DB"], user=os.environ["POSTGRES_USER"], password=os.environ["POSTGRES_PASSWORD"])
 
 # Define a run id as uuid
 run_id = uuid.uuid4()
