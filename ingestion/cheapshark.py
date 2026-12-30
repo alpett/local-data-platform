@@ -20,8 +20,11 @@ page_size = 60
 headers = {'user-agent': 'local-data-platform/0.1 (github.com/alpett/local-data-platform)'}
 
 # Define the price bands (lower price, upper price)
-bands = [(0, 1), (1, 2), (2, 3), (3, 5), (5, 10), (10, 20), (20, 40)]
-
+bands = [
+    (0, 0.45), (0.45, 0.5), (0.5, 0.75), (0.75, 0.89), (0.89, 0.98), (0.98, 1),
+    (1, 1.25), (1.25, 1.5), (1.5, 1.75), (1.75, 2), (2, 2.5), (2.5, 3), (3, 3.5), (3.5, 4), (4, 4.5),
+    (4.5, 5), (5, 6), (6, 7), (7, 8), (8, 9), (9, 10), (10, 12), (12, 14), (14, 20), (20, 40),
+]
 request_delay = 15
 
 # Load postgres credentials and define connection parameters

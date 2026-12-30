@@ -8,7 +8,7 @@ The data currently ingested comes from CheapShark deals for four stores, games o
 
 The ingestion scripts are currently run by hand each evening with every API response stored in PostgreSQL as it arrives.
 
-A Grafana dashboard shows the latest deals.
+A Grafana dashboard shows free deals, how often each store is the cheapest and the average discount per store.
 
 The project can be set up from a fresh clone: see the [Quickstart](#quickstart).
 
@@ -22,8 +22,8 @@ Exchange rates bypass the Raw Vault and go from staging directly to the marts.
 
 - **Source.** CheapShark is a price comparison website for video games. I chose its API as the main source of the project since it is free to use.
 - **Scope.** I chose to request only games on sale and I capped deals at 40 USD to keep the number of requests manageable. I chose four stores (Steam, GOG, Epic Games Store and Humble Store) among the best known. Humble Store has returned no deals since 23rd of November 2026, when CheapShark marked it inactive.
-- **Price bands.** The API stops at about 50 pages per query, with 60 deals per page, and some stores have more deals than that. Each store is therefore requested in price bands (0-1, 1-2, 2-3, 3-5, 5-10, 10-20, 20-40). Lately, with more deals on sale, some bands have reached the page limit, so those runs are missing some deals. The upper bound is inclusive while the lower bound is exclusive, except when the lower bound is 0, in which case free games are included too, so bands never overlap.
-- **Rate limit and pace.** CheapShark documents the limit only qualitatively: too many requests get an HTTP 429 and a temporary block. My own runs were blocked at roughly 320 requests within an hour, an estimate rather than a documented value, so I wait 15 seconds between requests.
+- **Price bands.** The API stops at about 50 pages per query, with 60 deals per page, and some stores have more deals than that. Each store is therefore requested in 25 price bands, narrow where deals are dense (0 to 0.45, 0.45 to 0.5, up to 0.98 to 1) and wider for higher prices (up to 20 to 40). Earlier, wider bands reached the page limit, so some past runs are missing deals. A band can still reach the limit if the number of deals on sale grows. The upper bound is inclusive while the lower bound is exclusive, except when the lower bound is 0, in which case free games are included too, so bands never overlap.
+- **Rate limit and pace.** CCheapShark documents the limit only qualitatively: too many requests get an HTTP 429 and a temporary block. My own runs have been blocked after roughly 240 to 320 requests within an hour, an estimate rather than a documented value, so I wait 15 seconds between requests.
 
 ## Current status
 
@@ -95,8 +95,7 @@ Requirements: Git, Python 3 (developed with 3.14), and Podman with podman-compos
    python ingestion/ecb.py
    ```
 
-   A full run takes more than an hour, because the script waits 15 seconds
-   between requests to stay under the CheapShark rate limit.
+   A full run can take more than four hours, because there are many price bands and the script waits 15 seconds between requests to stay under the CheapShark rate limit.
 
 5. Build the dbt project (the password is read from the `.env` file):
 
