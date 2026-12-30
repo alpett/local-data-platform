@@ -223,3 +223,5 @@ __marimo__/
 target/
 dbt_packages/
 logs/
+.venv-airflow/
+.vscode/
