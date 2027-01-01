@@ -22,6 +22,24 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
 
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    image: localhost/ldp-airflow:latest
+    container_name: ldp-airflow
+    command: standalone
+    ports:
+      - "127.0.0.1:8082:8080"
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      DBT_LOG_PATH: /tmp/dbt-logs
+      DBT_TARGET_PATH: /tmp/dbt-target
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - .:/opt/project
+
 volumes:
   pgdata:
     name: ldp-pgdata
